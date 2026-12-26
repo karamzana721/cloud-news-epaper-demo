@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud News ePaper CMS — Redesigned Responsive Reader UI</title>
+  <meta name="description" content="Modern, responsive Cloud News ePaper CMS reader redesign featuring streamlined header controls, edition menus, interactive article clipping, footer, and mobile reader view.">
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --paper: #fcfbf8;
+      --surface: #ffffff;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --crimson: #b91c1c;
+      --crimson-dark: #991b1b;
+      --crimson-soft: #fef2f2;
+      --navy: #0f172a;
+      --border: #d1d5db;
+      --gold: #b45309;
+    }
+
+    body.dark-reader {
+      --bg: #0b0f19;
+      --paper: #161e2e;
+      --surface: #111827;
+      --ink: #f3f4f6;
+      --ink-muted: #9ca3af;
+      --border: #334155;
+      --crimson-soft: rgba(185, 28, 28, 0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-block-end: 4rem;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--crimson);
+      outline-offset: 2px;
+    }
+
+    .container {
+      inline-size: min(1320px, calc(100% - 1.5rem));
+      margin-inline: auto;
+    }
+
+    /* 1. REDESIGNED CLOUD NEWS EPAPER HEADER */
+    .cms-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .utility-strip {
+      background: var(--navy);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      padding-block: 0.4rem;
+    }
+    .utility-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .breaking-tag {
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+      margin-inline-end: 0.4rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .masthead-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding-block: 0.75rem;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .drawer-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .brand-title {
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand-title strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-title strong span { color: var(--crimson); }
+    .brand-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ctrl-select, .ctrl-date, .tool-btn {
+      padding: 0.48rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tool-btn:hover { border-color: var(--crimson); }
+    .tool-btn-primary {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+    .tool-btn-primary:hover { background: var(--crimson-dark); }
+
+    /* 2. REDESIGNED EDITION & SECTION NAVIGATION MENU */
+    .section-menubar {
+      border-block-start: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .section-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding-block: 0.45rem;
+      scrollbar-width: thin;
+    }
+    .section-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .sec-pill {
+      white-space: nowrap;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sec-pill[aria-current="true"] {
+      background: var(--crimson);
+      color: #fff;
+    }
+    .view-sim-btn {
+      white-space: nowrap;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px dashed var(--crimson);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* MAIN READER WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 1.25rem;
+      padding-block: 1.25rem;
+      align-items: start;
+    }
+    .workspace.mobile-sim {
+      max-inline-size: 420px;
+      margin-inline: auto;
+      grid-template-columns: 1fr;
+    }
+    .workspace.mobile-sim .thumb-rail { display: none; }
+
+    /* Left Page Thumbnails Sidebar */
+    .thumb-rail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      position: sticky;
+      inset-block-start: 8.8rem;
+      max-block-size: calc(100dvh - 10rem);
+      overflow-y: auto;
+    }
+    .rail-head {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-block-end: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .thumb-list {
+      display: grid;
+      gap: 0.6rem;
+    }
+    .thumb-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+    }
+    .thumb-item[aria-current="page"] {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+    .mini-page {
+      inline-size: 34px;
+      block-size: 44px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    /* Interactive Broadsheet Newspaper Canvas */
+    .paper-stage-wrap {
+      overflow-x: auto;
+    }
+    .broadsheet {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(1rem, 2.5vw, 2rem);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+    }
+    .sheet-header {
+      border-block-end: 3px double var(--ink);
+      padding-block-end: 0.75rem;
+      margin-block-end: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .sheet-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.2rem);
+      font-weight: 900;
+      margin: 0;
+    }
+    .sheet-info {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .hint-banner {
+      background: var(--crimson-soft);
+      border: 1px solid rgba(185, 28, 28, 0.28);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.83rem;
+      margin-block-end: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.15rem;
+    }
+    .workspace.mobile-sim .news-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .story-clip {
+      text-align: left;
+      background: transparent;
+      border: 1.5px dashed transparent;
+      border-radius: 8px;
+      padding: 0.85rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      border-block-end: 1px solid var(--border);
+    }
+    .story-clip:hover, .story-clip:focus-visible {
+      border-color: var(--crimson);
+      background: rgba(185, 28, 28, 0.05);
+    }
+    .story-kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--crimson);
+      margin-block-end: 0.3rem;
+    }
+    .story-clip h2, .story-clip h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      margin: 0 0 0.5rem;
+      line-height: 1.24;
+    }
+    .story-clip h2 { font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.85rem); }
+    .story-clip h3 { font-size: 1.12rem; }
+    .story-photo {
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      color: #f8fafc;
+      display: flex;
+      align-items: flex-end;
+      padding: 0.75rem;
+      margin-block-end: 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .story-excerpt {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      text-align: justify;
+    }
+    .clip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-block-start: 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--crimson);
+    }
+
+    .side-stories {
+      display: grid;
+      gap: 0.75rem;
+      border-inline-start: 1px solid var(--border);
+      padding-inline-start: 1rem;
+    }
+    .workspace.mobile-sim .side-stories {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+
+    .pager-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-block-start: 1.25rem;
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--border);
+    }
+
+    /* 3. REDESIGNED STRUCTURED CMS FOOTER */
+    .cms-footer {
+      background: var(--navy);
+      color: #cbd5e1;
+      padding-block: 2.5rem;
+      margin-block-start: 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.75rem;
+    }
+    .cms-footer h4 {
+      color: #fff;
+      margin: 0 0 0.75rem;
+      font-size: 0.95rem;
+    }
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.86rem;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: #fff; }
+
+    /* 4. MOBILE BOTTOM READER BAR & DRAWER */
+    .mobile-bottom-bar {
+      position: fixed;
+      inset-block-end: 0;
+      inset-inline: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-block-start: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding-block: 0.4rem;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .mob-tab {
+      background: none;
+      border: 0;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      cursor: pointer;
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      inline-size: min(620px, calc(100dvw - 1.5rem));
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.38);
+    }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .dialog-pad { padding: 1.5rem; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .thumb-rail { display: none; }
+      .mobile-bottom-bar { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- REDESIGNED HEADER -->
+  <header class="cms-header">
+    <div class="utility-strip">
+      <div class="container utility-inner">
+        <div><span class="breaking-tag">LIVE EDITION</span> Morning Digital Broadsheet • Updated 06:00 IST</div>
+        <div>Cloud News ePaper CMS Theme v2 • Clean Responsive Reader</div>
+      </div>
+    </div>
+
+    <div class="container masthead-bar">
+      <div class="brand-group">
+        <button type="button" class="drawer-btn" id="openPagesModal" aria-label="Open all pages and editions drawer">
+          ☰ Pages
+        </button>
+        <a href="#reader" class="brand-title">
+          <strong>CLOUD <span>NEWS</span> ePaper</strong>
+          <span class="brand-meta" id="activeEditionMeta">Main Metro Edition • Page 1 of 6</span>
+        </a>
+      </div>
+
+      <div class="reader-toolbar" role="toolbar" aria-label="ePaper Reading Controls">
+        <label for="editionSelect" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;">Select Edition</label>
+        <select id="editionSelect" class="ctrl-select">
+          <option value="Main Metro Edition">Main Metro Edition</option>
+          <option value="District Special">District Special</option>
+          <option value="Business & Economy">Business &amp; Economy</option>
+          <option value="Sunday Magazine">Sunday Magazine</option>
+        </select>
+
+        <label for="editionDate" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;">Edition Date</label>
+        <input type="date" id="editionDate" class="ctrl-date" value="2026-12-26">
+
+        <button type="button" class="tool-btn" id="zoomOutBtn" aria-label="Zoom out">A−</button>
+        <span id="zoomLabel" style="font-size:0.82rem;font-weight:700;min-inline-size:3rem;text-align:center;">100%</span>
+        <button type="button" class="tool-btn" id="zoomInBtn" aria-label="Zoom in">A+</button>
+
+        <button type="button" class="tool-btn" id="themeToggleBtn">🌙 Dark</button>
+        <button type="button" class="tool-btn tool-btn-primary" id="downloadPdfBtn">⬇ PDF</button>
+      </div>
+    </div>
+
+    <!-- REDESIGNED MENUS -->
+    <nav class="section-menubar" aria-label="Newspaper Sections">
+      <div class="container section-nav-inner">
+        <div class="section-pills" id="sectionPills">
+          <button type="button" class="sec-pill" data-page="1" aria-current="true">1. Front Page</button>
+          <button type="button" class="sec-pill" data-page="2" aria-current="false">2. Regional &amp; City</button>
+          <button type="button" class="sec-pill" data-page="3" aria-current="false">3. National Desk</button>
+          <button type="button" class="sec-pill" data-page="4" aria-current="false">4. Business &amp; Tech</button>
+          <button type="button" class="sec-pill" data-page="5" aria-current="false">5. Editorial</button>
+          <button type="button" class="sec-pill" data-page="6" aria-current="false">6. Sports</button>
+        </div>
+
+        <button type="button" class="view-sim-btn" id="mobileSimToggle" aria-pressed="false">
+          📱 Preview Mobile View
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- READER WORKSPACE -->
+  <main class="container workspace" id="reader">
+    <aside class="thumb-rail" aria-label="Page Thumbnails">
+      <div class="rail-head">
+        <span>Pages (6)</span>
+        <span id="railEditionTag">Metro</span>
+      </div>
+      <div class="thumb-list" id="thumbList"></div>
+    </aside>
+
+    <div class="paper-stage-wrap">
+      <article class="broadsheet" id="broadsheetCanvas">
+        <div class="sheet-header">
+          <h1 class="sheet-name" id="sheetHeading">CLOUD NEWS DAILY — FRONT PAGE</h1>
+          <div class="sheet-info" id="sheetSubheading">Saturday, 26 Dec 2026 • Page 01</div>
+        </div>
+
+        <div class="hint-banner">
+          <span>✂️ <strong>Interactive Clipping Ready:</strong> Tap or click any article column below to read clean text or share clip on WhatsApp.</span>
+          <span style="font-weight:700;color:var(--crimson);">CMS-Compatible Layout</span>
+        </div>
+
+        <div class="news-grid" id="storiesContainer"></div>
+
+        <div class="pager-bar">
+          <button type="button" class="tool-btn" id="prevPageBtn">← Previous Page</button>
+          <strong id="pagerStatus" style="font-size:0.9rem;">Page 1 of 6</strong>
+          <button type="button" class="tool-btn tool-btn-primary" id="nextPageBtn">Next Page →</button>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- REDESIGNED FOOTER -->
+  <footer class="cms-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>Cloud News ePaper CMS</h4>
+        <p style="font-size:0.86rem;color:#94a3b8;margin:0;">
+          Fast, mobile-first digital newspaper reader layout engineered to drop seamlessly into existing Cloud News ePaper CMS templates.
+        </p>
+      </div>
+      <div>
+        <h4>Editions</h4>
+        <ul class="footer-links">
+          <li><a href="#reader" data-ed="Main Metro Edition">Main Metro Edition</a></li>
+          <li><a href="#reader" data-ed="District Special">District Special Edition</a></li>
+          <li><a href="#reader" data-ed="Business & Economy">Business &amp; Economy</a></li>
+          <li><a href="#reader" data-ed="Sunday Magazine">Sunday Magazine</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Reader Tools</h4>
+        <ul class="footer-links">
+          <li><a href="#reader" id="footerArchiveLink">Archive Calendar</a></li>
+          <li><a href="#reader" id="footerClipHelp">Article Clip &amp; Share</a></li>
+          <li><a href="#reader" id="footerPdfLink">Full Issue PDF Download</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Editorial &amp; Advertising</h4>
+        <ul class="footer-links">
+          <li><a href="#reader">Newsroom Contact</a></li>
+          <li><a href="#reader">Classify &amp; Display Ads</a></li>
+          <li><a href="#reader">Terms &amp; Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM APP BAR -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile Quick Controls">
+    <button type="button" class="mob-tab" id="mobPrev"><span>⬅</span><span>Prev</span></button>
+    <button type="button" class="mob-tab" id="mobPages"><span>📑</span><span>Pages</span></button>
+    <button type="button" class="mob-tab" id="mobTheme"><span>🌓</span><span>Mode</span></button>
+    <button type="button" class="mob-tab" id="mobNext"><span>➡</span><span>Next</span></button>
+  </nav>
+
+  <!-- ARTICLE CLIP READER MODAL -->
+  <dialog id="clipModal" aria-labelledby="clipModalTitle">
+    <div class="dialog-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-block-end:0.65rem;">
+        <span id="clipModalKicker" class="story-kicker" style="margin:0;">LEAD STORY</span>
+        <button type="button" id="closeClipModal" class="tool-btn" aria-label="Close article clip">✕ Close</button>
+      </div>
+      <h2 id="clipModalTitle" style="font-family:Georgia,serif;margin:0 0 0.75rem;line-height:1.25;"></h2>
+      <p id="clipModalBody" style="margin:0 0 1.25rem;line-height:1.7;color:var(--ink-muted);"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.6rem;border-block-start:1px solid var(--border);padding-block-start:1rem;">
+        <a id="clipWhatsappBtn" href="#" target="_blank" rel="noopener" class="tool-btn tool-btn-primary" style="text-decoration:none;background:#16a34a;border-color:#16a34a;">💬 Share Clip on WhatsApp</a>
+        <button type="button" class="tool-btn" id="copyClipLinkBtn">🔗 Copy Clip Link</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PAGES DRAWER MODAL (FOR MOBILE & QUICK JUMP) -->
+  <dialog id="pagesDrawerModal" aria-labelledby="pagesDrawerTitle">
+    <div class="dialog-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:1rem;">
+        <h3 id="pagesDrawerTitle" style="margin:0;">Jump to Newspaper Page</h3>
+        <button type="button" id="closePagesDrawer" class="tool-btn">✕</button>
+      </div>
+      <div id="modalThumbGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:0.65rem;"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const PAGES = [
+      {
+        num: 1,
+        section: 'Front Page',
+        lead: {
+          kicker: 'Top Lead • Infrastructure',
+          title: 'Regional Smart Transit & Renewable Grid Expansion Approved Ahead of Schedule',
+          caption: 'Phase-2 solar corridor & commuter rail stations set to connect 14 district hubs.',
+          excerpt: 'State planning authorities cleared the integrated clean-energy transit corridor on Friday, unlocking faster inter-district rail frequency, digital ticketing, and 420 MW of dedicated solar capacity across key industrial belts.'
+        },
+        side: [
+          {
+            kicker: 'Civic Update',
+            title: 'Digital Citizen Portal Cuts Municipal Certificate Turnaround to 24 Hours',
+            excerpt: 'Residents can now track property, birth, and trade renewals directly on mobile with automated SMS alerts.'
+          },
+          {
+            kicker: 'Education',
+            title: 'Universities Launch Practical AI & Cloud Engineering Apprenticeships',
+            excerpt: 'Final-year students gain hands-on industry placements across regional tech parks starting next semester.'
+          }
+        ]
+      },
+      {
+        num: 2,
+        section: 'Regional & City',
+        lead: {
+          kicker: 'City Desk • Urban Renewal',
+          title: 'New Waterfront Pedestrian Promenade & Weekend Farmers Market Opens This Sunday',
+          caption: 'LED streetlighting, shaded seating, and 80+ local grower stalls ready for visitors.',
+          excerpt: 'After six months of landscaping upgrades, the 2.4-kilometer riverside walkway opens to families this weekend with dedicated cycling lanes, drinking water kiosks, and direct shuttle buses.'
+        },
+        side: [
+          {
+            kicker: 'Healthcare',
+            title: 'District Hospital Adds 24x7 Diagnostic & Tele-Cardiology Wing',
+            excerpt: 'Free evening outpatient consultations expanded for senior citizens across neighboring towns.'
+          },
+          {
+            kicker: 'Traffic Advisory',
+            title: 'Smart Adaptive Signals Reduce Peak-Hour Junction Delays by 28%',
+            excerpt: 'Real-time corridor synchronization rolled out across 18 busy commuter intersections.'
+          }
+        ]
+      },
+      {
+        num: 3,
+        section: 'National Desk',
+        lead: {
+          kicker: 'National Policy • Economy',
+          title: 'Export Logistics Freight Corridors Record Highest Quarterly Cargo Volume',
+          caption: 'Dedicated container terminals cut port turnaround times to under 19 hours.',
+          excerpt: 'Manufacturing and agricultural shipments surged 16% this quarter following automated customs clearance and direct rail-to-port connectivity.'
+        },
+        side: [
+          {
+            kicker: 'Science',
+            title: 'Next-Gen Weather Satellite Improves 7-Day Monsoon & Crop Advisories',
+            excerpt: 'High-resolution atmospheric sensors deliver block-level rainfall forecasts directly to farmers.'
+          },
+          {
+            kicker: 'Aviation',
+            title: 'Regional Tier-2 Airports Add 22 New Direct Domestic Routes',
+            excerpt: 'Morning business connections strengthened across southern and central hubs.'
+          }
+        ]
+      },
+      {
+        num: 4,
+        section: 'Business & Tech',
+        lead: {
+          kicker: 'Markets & MSMEs',
+          title: 'Instant Digital Invoice Financing Boosts Small Manufacturer Working Capital',
+          caption: 'Over 48,000 small enterprises onboarded to paperless settlement rails.',
+          excerpt: 'Fintech and banking partners reported rapid adoption of same-day invoice discounting, helping local suppliers fulfill larger seasonal retail orders without collateral bottlenecks.'
+        },
+        side: [
+          {
+            kicker: 'Cloud & SaaS',
+            title: 'Regional Publishers Migrate to Mobile-First Digital ePaper Platforms',
+            excerpt: 'Clean responsive readers increase smartphone reading session duration by more than 2.3x.'
+          },
+          {
+            kicker: 'Commodities',
+            title: 'Agri Cold-Chain Warehousing Expands Across Four Producing Districts',
+            excerpt: 'Solar-powered cold rooms cut post-harvest losses for fruit and spice growers.'
+          }
+        ]
+      },
+      {
+        num: 5,
+        section: 'Editorial',
+        lead: {
+          kicker: 'Opinion • Digital Media',
+          title: 'Why Clean Typography and Thumb-Friendly Navigation Matter for Local Journalism',
+          caption: 'Over 78% of morning ePaper readers now open daily editions on mobile screens.',
+          excerpt: 'A modern ePaper reader must honor the familiar authority of a printed broadsheet while giving mobile readers effortless page switching, readable article modals, and instant social clipping.'
+        },
+        side: [
+          {
+            kicker: 'Letters to the Editor',
+            title: 'Readers Welcome Neighborhood Library Digitization & Evening Study Halls',
+            excerpt: 'Community feedback highlights strong demand for quiet public Wi-Fi reading spaces.'
+          },
+          {
+            kicker: 'Column',
+            title: 'Building Sustainable Water Harvesting Before the Summer Season',
+            excerpt: 'Simple rooftop recharge pits in housing societies yield measurable groundwater gains.'
+          }
+        ]
+      },
+      {
+        num: 6,
+        section: 'Sports',
+        lead: {
+          kicker: 'Championship Final',
+          title: 'Under-21 Regional Athletics Meet Sees Three New Track Records Broken',
+          caption: 'Packed stadium cheers home sprinters in thrilling 4x400m relay finish.',
+          excerpt: 'Young athletes from 26 district clubs delivered standout performances under floodlights, earning national camp call-ups ahead of next month’s championship.'
+        },
+        side: [
+          {
+            kicker: 'Cricket',
+            title: 'Spinners Seal Innings Victory on Final Afternoon of Inter-State Trophy',
+            excerpt: 'Disciplined bowling partnership claims seven wickets after lunch session.'
+          },
+          {
+            kicker: 'Football',
+            title: 'Grassroots Youth League Expands to 32 School Academies',
+            excerpt: 'Weekend fixtures kick off next Saturday across renovated synthetic turf grounds.'
+          }
+        ]
+      }
+    ];
+
+    let currentPage = 1;
+    let zoomLevel = 100;
+
+    const thumbList = document.getElementById('thumbList');
+    const modalThumbGrid = document.getElementById('modalThumbGrid');
+    const storiesContainer = document.getElementById('storiesContainer');
+    const editionSelect = document.getElementById('editionSelect');
+    const editionDate = document.getElementById('editionDate');
+    const broadsheetCanvas = document.getElementById('broadsheetCanvas');
+    const clipModal = document.getElementById('clipModal');
+    const pagesDrawerModal = document.getElementById('pagesDrawerModal');
+
+    function openStoryClip(story) {
+      document.getElementById('clipModalKicker').textContent = `${editionSelect.value} • Page ${currentPage} • ${story.kicker}`;
+      document.getElementById('clipModalTitle').textContent = story.title;
+      document.getElementById('clipModalBody').textContent = story.excerpt + ' Read or share this clipped edition excerpt directly from Cloud News ePaper.';
+      const shareTxt = encodeURIComponent(`📰 ${story.title} (${editionSelect.value}, Page ${currentPage}) — Cloud News ePaper`);
+      document.getElementById('clipWhatsappBtn').href = `https://wa.me/?text=${shareTxt}`;
+      clipModal.showModal();
+    }
+
+    function renderPage() {
+      const data = PAGES[currentPage - 1];
+      const ed = editionSelect.value;
+      const dt = editionDate.value || '2026-12-26';
+
+      document.getElementById('activeEditionMeta').textContent = `${ed} • Page ${data.num} of ${PAGES.length}`;
+      document.getElementById('sheetHeading').textContent = `${ed.toUpperCase()} — ${data.section.toUpperCase()}`;
+      document.getElementById('sheetSubheading').textContent = `Date: ${dt} • Page 0${data.num}`;
+      document.getElementById('pagerStatus').textContent = `Page ${data.num} of ${PAGES.length} (${data.section})`;
+      document.getElementById('railEditionTag').textContent = ed.split(' ')[0];
+
+      document.querySelectorAll('.sec-pill').forEach((btn) => {
+        btn.setAttribute('aria-current', String(Number(btn.dataset.page) === currentPage));
+      });
+
+      // Render Thumbnails
+      const makeThumbs = (container, closeOnPick) => {
+        container.innerHTML = '';
+        PAGES.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'thumb-item';
+          if (p.num === currentPage) b.setAttribute('aria-current', 'page');
+          b.innerHTML = `<span class="mini-page">P${p.num}</span><span><strong style="display:block;font-size:0.84rem;">Page ${p.num}</strong><span style="font-size:0.75rem;color:var(--ink-muted);">${p.section}</span></span>`;
+          b.addEventListener('click', () => {
+            currentPage = p.num;
+            renderPage();
+            if (closeOnPick) pagesDrawerModal.close();
+          });
+          container.appendChild(b);
+        });
+      };
+      makeThumbs(thumbList, false);
+      makeThumbs(modalThumbGrid, true);
+
+      // Render Stories
+      storiesContainer.innerHTML = '';
+      const leadBtn = document.createElement('button');
+      leadBtn.type = 'button';
+      leadBtn.className = 'story-clip';
+      leadBtn.innerHTML = `
+        <span class="story-kicker">${data.lead.kicker}</span>
+        <h2>${data.lead.title}</h2>
+        <div class="story-photo">${data.lead.caption}</div>
+        <p class="story-excerpt">${data.lead.excerpt}</p>
+        <span class="clip-badge">✂️ Tap to Open Clean Article Clip &amp; Share →</span>
+      `;
+      leadBtn.addEventListener('click', () => openStoryClip(data.lead));
+
+      const sideCol = document.createElement('div');
+      sideCol.className = 'side-stories';
+      data.side.forEach((st) => {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'story-clip';
+        sb.innerHTML = `
+          <span class="story-kicker">${st.kicker}</span>
+          <h3>${st.title}</h3>
+          <p class="story-excerpt">${st.excerpt}</p>
+          <span class="clip-badge">✂️ Read &amp; Clip →</span>
+        `;
+        sb.addEventListener('click', () => openStoryClip(st));
+        sideCol.appendChild(sb);
+      });
+
+      storiesContainer.appendChild(leadBtn);
+      storiesContainer.appendChild(sideCol);
+
+      document.getElementById('prevPageBtn').disabled = currentPage === 1;
+      document.getElementById('nextPageBtn').disabled = currentPage === PAGES.length;
+    }
+
+    document.querySelectorAll('.sec-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPage = Number(btn.dataset.page);
+        renderPage();
+      });
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderPage(); } });
+    document.getElementById('nextPageBtn').addEventListener('click', () => { if (currentPage < PAGES.length) { currentPage++; renderPage(); } });
+    document.getElementById('mobPrev').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderPage(); } });
+    document.getElementById('mobNext').addEventListener('click', () => { if (currentPage < PAGES.length) { currentPage++; renderPage(); } });
+
+    editionSelect.addEventListener('change', renderPage);
+    editionDate.addEventListener('change', renderPage);
+
+    document.querySelectorAll('[data-ed]').forEach((a) => {
+      a.addEventListener('click', () => {
+        editionSelect.value = a.dataset.ed;
+        renderPage();
+      });
+    });
+
+    // Zoom Controls
+    const applyZoom = () => {
+      document.getElementById('zoomLabel').textContent = `${zoomLevel}%`;
+      broadsheetCanvas.style.fontSize = `${zoomLevel}%`;
+    };
+    document.getElementById('zoomInBtn').addEventListener('click', () => { zoomLevel = Math.min(130, zoomLevel + 10); applyZoom(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { zoomLevel = Math.max(85, zoomLevel - 10); applyZoom(); });
+
+    // Dark / Paper Mode
+    const toggleTheme = () => {
+      const dark = document.body.classList.toggle('dark-reader');
+      document.getElementById('themeToggleBtn').textContent = dark ? '☀️ Paper' : '🌙 Dark';
+    };
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('mobTheme').addEventListener('click', toggleTheme);
+
+    // Mobile Simulator Toggle (so desktop client can preview mobile layout instantly)
+    const mobileSimToggle = document.getElementById('mobileSimToggle');
+    const workspace = document.getElementById('reader');
+    mobileSimToggle.addEventListener('click', () => {
+      const active = workspace.classList.toggle('mobile-sim');
+      mobileSimToggle.setAttribute('aria-pressed', String(active));
+      mobileSimToggle.textContent = active ? '🖥 Back to Full Desktop View' : '📱 Preview Mobile View';
+    });
+
+    // Modals & Light Dismiss
+    document.getElementById('closeClipModal').addEventListener('click', () => clipModal.close());
+    clipModal.addEventListener('click', (e) => { if (e.target === clipModal) clipModal.close(); });
+
+    document.getElementById('openPagesModal').addEventListener('click', () => pagesDrawerModal.showModal());
+    document.getElementById('mobPages').addEventListener('click', () => pagesDrawerModal.showModal());
+    document.getElementById('closePagesDrawer').addEventListener('click', () => pagesDrawerModal.close());
+    pagesDrawerModal.addEventListener('click', (e) => { if (e.target === pagesDrawerModal) pagesDrawerModal.close(); });
+
+    document.getElementById('copyClipLinkBtn').addEventListener('click', (e) => {
+      navigator.clipboard?.writeText(window.location.href);
+      e.target.textContent = '✅ Clip Link Copied!';
+      setTimeout(() => { e.target.textContent = '🔗 Copy Clip Link'; }, 1600);
+    });
+
+    document.getElementById('downloadPdfBtn').addEventListener('click', () => window.print());
+    document.getElementById('footerPdfLink').addEventListener('click', (e) => { e.preventDefault(); window.print(); });
+    document.getElementById('footerArchiveLink').addEventListener('click', (e) => { e.preventDefault(); editionDate.showPicker?.() || editionDate.focus(); });
+    document.getElementById('footerClipHelp').addEventListener('click', (e) => { e.preventDefault(); openStoryClip(PAGES[currentPage - 1].lead); });
+
+    renderPage();
+  </script>
+</body>
+</html>
